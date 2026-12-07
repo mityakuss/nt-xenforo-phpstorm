@@ -8,9 +8,9 @@ A PhpStorm plugin for XenForo 2 add-on and style development
 
 [![PhpStorm](https://img.shields.io/badge/PhpStorm-2026.2%2B-7c3aed?style=flat-square)](https://www.jetbrains.com/phpstorm/)
 [![XenForo](https://img.shields.io/badge/XenForo-2.x-7c3aed?style=flat-square)](https://xenforo.com)
-[![Release](https://img.shields.io/github/v/release/mityakuss-pixel/nt-xenforo-phpstorm?style=flat-square&label=Release&color=7c3aed)](https://github.com/mityakuss-pixel/nt-xenforo-phpstorm/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/mityakuss-pixel/nt-xenforo-phpstorm/total?style=flat-square&label=Downloads&color=7c3aed)](https://github.com/mityakuss-pixel/nt-xenforo-phpstorm/releases)
-[![License](https://img.shields.io/github/license/mityakuss-pixel/nt-xenforo-phpstorm?style=flat-square&label=License&color=7c3aed)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/mityakuss/nt-xenforo-phpstorm?style=flat-square&label=Release&color=7c3aed)](https://github.com/mityakuss/nt-xenforo-phpstorm/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/mityakuss/nt-xenforo-phpstorm/total?style=flat-square&label=Downloads&color=7c3aed)](https://github.com/mityakuss/nt-xenforo-phpstorm/releases)
+[![License](https://img.shields.io/github/license/mityakuss/nt-xenforo-phpstorm?style=flat-square&label=License&color=7c3aed)](LICENSE)
 
 [Русский](README.md) · **English**
 
@@ -147,7 +147,7 @@ The output goes to the **Run** tool window, where a command can be stopped or ru
 
 PhpStorm 2026.2 or later is required.
 
-1. Download `nt-xenforo-phpstorm-<version>.zip` from the [releases page](https://github.com/mityakuss-pixel/nt-xenforo-phpstorm/releases/latest). Do not unpack it.
+1. Download `nt-xenforo-phpstorm-<version>.zip` from the [releases page](https://github.com/mityakuss/nt-xenforo-phpstorm/releases/latest). Do not unpack it.
 2. Open **Settings → Plugins** (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>, or <kbd>⌘</kbd>+<kbd>,</kbd> on macOS), click the gear icon and choose **Install Plugin from Disk…**
 3. Select the archive and restart PhpStorm if it asks you to.
 

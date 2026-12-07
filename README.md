@@ -8,9 +8,9 @@
 
 [![PhpStorm](https://img.shields.io/badge/PhpStorm-2026.2%2B-7c3aed?style=flat-square)](https://www.jetbrains.com/phpstorm/)
 [![XenForo](https://img.shields.io/badge/XenForo-2.x-7c3aed?style=flat-square)](https://xenforo.com)
-[![Релиз](https://img.shields.io/github/v/release/mityakuss-pixel/nt-xenforo-phpstorm?style=flat-square&label=%D0%A0%D0%B5%D0%BB%D0%B8%D0%B7&color=7c3aed)](https://github.com/mityakuss-pixel/nt-xenforo-phpstorm/releases/latest)
-[![Скачивания](https://img.shields.io/github/downloads/mityakuss-pixel/nt-xenforo-phpstorm/total?style=flat-square&label=%D0%A1%D0%BA%D0%B0%D1%87%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F&color=7c3aed)](https://github.com/mityakuss-pixel/nt-xenforo-phpstorm/releases)
-[![Лицензия](https://img.shields.io/github/license/mityakuss-pixel/nt-xenforo-phpstorm?style=flat-square&label=%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F&color=7c3aed)](LICENSE)
+[![Релиз](https://img.shields.io/github/v/release/mityakuss/nt-xenforo-phpstorm?style=flat-square&label=%D0%A0%D0%B5%D0%BB%D0%B8%D0%B7&color=7c3aed)](https://github.com/mityakuss/nt-xenforo-phpstorm/releases/latest)
+[![Скачивания](https://img.shields.io/github/downloads/mityakuss/nt-xenforo-phpstorm/total?style=flat-square&label=%D0%A1%D0%BA%D0%B0%D1%87%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F&color=7c3aed)](https://github.com/mityakuss/nt-xenforo-phpstorm/releases)
+[![Лицензия](https://img.shields.io/github/license/mityakuss/nt-xenforo-phpstorm?style=flat-square&label=%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F&color=7c3aed)](LICENSE)
 
 **Русский** · [English](README.en.md)
 
@@ -147,7 +147,7 @@
 
 Нужен PhpStorm 2026.2 или новее.
 
-1. Скачайте `nt-xenforo-phpstorm-<версия>.zip` со [страницы релизов](https://github.com/mityakuss-pixel/nt-xenforo-phpstorm/releases/latest). Распаковывать архив не нужно.
+1. Скачайте `nt-xenforo-phpstorm-<версия>.zip` со [страницы релизов](https://github.com/mityakuss/nt-xenforo-phpstorm/releases/latest). Распаковывать архив не нужно.
 2. Откройте **Settings → Plugins** (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>, на macOS <kbd>⌘</kbd>+<kbd>,</kbd>), нажмите на шестерёнку и выберите **Install Plugin from Disk…**
 3. Укажите архив и перезапустите PhpStorm, если он попросит.
 
