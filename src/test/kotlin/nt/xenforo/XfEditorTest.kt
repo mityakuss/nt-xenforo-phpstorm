@@ -55,6 +55,37 @@ class XfEditorTest : XfTestCase() {
         assertEquals("<div>\n\t<xf:if is=\"\$a\">\n\t\t<b>a</b>\n\t<xf:else />\n\t</xf:if>\n</div>", myFixture.editor.document.text)
     }
 
+    fun testSlashClosesTemplateTagInsideHtmlTag() {
+        configureTemplate("<div>\n\t<xf:if is=\"\$a\"><caret>\n</div>", "slash1.html")
+        myFixture.type("</")
+        assertEquals("<div>\n\t<xf:if is=\"\$a\"></xf:if>\n</div>", myFixture.editor.document.text)
+        assertEquals("<div>\n\t<xf:if is=\"\$a\"></xf:if>".length, myFixture.editor.caretModel.offset)
+    }
+
+    fun testSlashClosesTemplateTagOnItsOwnLine() {
+        configureTemplate("<div>\n\t<xf:if is=\"\$a\">\n\t\t<b>a</b>\n\t\t<caret>\n</div>", "slash2.html")
+        myFixture.type("</")
+        assertEquals("<div>\n\t<xf:if is=\"\$a\">\n\t\t<b>a</b>\n\t</xf:if>\n</div>", myFixture.editor.document.text)
+    }
+
+    fun testSlashClosesHtmlTagInsideTemplateTag() {
+        configureTemplate("<xf:if is=\"\$a\"><div><caret></xf:if>", "slash3.html")
+        myFixture.type("</")
+        assertEquals("<xf:if is=\"\$a\"><div></div></xf:if>", myFixture.editor.document.text)
+    }
+
+    fun testSlashSkipsClosedTemplateTags() {
+        configureTemplate("<xf:foreach loop=\"\$items\" value=\"\$item\"><xf:if is=\"\$item\">a<xf:else />b</xf:if><caret>", "slash4.html")
+        myFixture.type("</")
+        assertEquals("<xf:foreach loop=\"\$items\" value=\"\$item\"><xf:if is=\"\$item\">a<xf:else />b</xf:if></xf:foreach>", myFixture.editor.document.text)
+    }
+
+    fun testSlashClosesHtmlTagAfterClosedTemplateTag() {
+        configureTemplate("<div><xf:if is=\"\$a\">a</xf:if><caret>", "slash5.html")
+        myFixture.type("</")
+        assertEquals("<div><xf:if is=\"\$a\">a</xf:if></div>", myFixture.editor.document.text)
+    }
+
     fun testEnterBetweenTags() {
         configureTemplate("<xf:if is=\"\$a\"><caret></xf:if>")
         myFixture.performEditorAction(IdeActions.ACTION_EDITOR_ENTER)

@@ -33,10 +33,12 @@ import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.psi.util.elementType
 import com.intellij.psi.xml.XmlTag
+import com.intellij.psi.xml.XmlTokenType
 import com.intellij.xml.XmlTagNameProvider
 import nt.xenforo.completion.tagLookup
 import nt.xenforo.lang.XfFileViewProvider
 import nt.xenforo.lang.XfLanguage
+import nt.xenforo.lexer.XfLexerAdapter
 import nt.xenforo.model.XfTagCatalog
 import nt.xenforo.psi.XfTagElement
 import nt.xenforo.psi.XfTagHeader
@@ -106,6 +108,81 @@ class XfTypedHandler : TypedHandlerDelegate() {
     }
 }
 
+class XfCloseTagTypedHandler : TypedHandlerDelegate() {
+    override fun charTyped(c: Char, project: Project, editor: Editor, file: PsiFile): Result {
+        if (c != '/' || !isTemplate(file)) return Result.CONTINUE
+        val document = editor.document
+        val offset = editor.caretModel.offset
+        val text = document.charsSequence
+        if (!text.endsWithAt(offset, "</")) return Result.CONTINUE
+        if (offset < text.length && isTagNameChar(text[offset])) return Result.CONTINUE
+        PsiDocumentManager.getInstance(project).commitDocument(document)
+        if (baseElementAt(file, offset - 2)?.elementType != XfTypes.CONTENT) return Result.CONTINUE
+        val open = XfOpenTags.innermost(text, offset - 2) ?: return Result.CONTINUE
+        val provider = file.viewProvider as XfFileViewProvider
+        if (provider.templateDataLanguage.isKindOf(HTMLLanguage.INSTANCE)) {
+            val element = provider.findElementAt(offset - 1, provider.templateDataLanguage) ?: return Result.CONTINUE
+            if (element.elementType != XmlTokenType.XML_END_TAG_START) return Result.CONTINUE
+            val htmlTag = PsiTreeUtil.getParentOfType(element, XmlTag::class.java)
+            if (htmlTag != null && htmlTag.textRange.startOffset > open.offset) return Result.CONTINUE
+        }
+        val closing = "xf:${open.name}>"
+        document.insertString(offset, closing)
+        editor.caretModel.moveToOffset(offset + closing.length)
+        val line = document.getLineNumber(offset)
+        if (text.subSequence(document.getLineStartOffset(line), offset - 2).isBlank()) {
+            XfBranchIndent.adjustLine(project, document, file, line)
+        }
+        return Result.STOP
+    }
+
+    private fun isTagNameChar(c: Char): Boolean = c.isLetterOrDigit() || c == ':' || c == '-' || c == '_'
+}
+
+object XfOpenTags {
+    class Open(val name: String, val offset: Int)
+
+    fun innermost(text: CharSequence, end: Int): Open? {
+        val stack = ArrayList<Open>()
+        val lexer = XfLexerAdapter()
+        lexer.start(text, 0, end, 0)
+        var openStart = -1
+        var closing = false
+        var opening: Open? = null
+        while (true) {
+            val type = lexer.tokenType ?: break
+            when (type) {
+                XfTypes.TAG_OPEN -> {
+                    openStart = lexer.tokenStart
+                    closing = false
+                }
+                XfTypes.TAG_CLOSE_OPEN -> {
+                    openStart = -1
+                    closing = true
+                }
+                XfTypes.TAG_NAME -> {
+                    val name = lexer.tokenSequence.toString()
+                    if (closing) {
+                        val index = stack.indexOfLast { it.name.equals(name, ignoreCase = true) }
+                        if (index >= 0) stack.subList(index, stack.size).clear()
+                    } else if (openStart >= 0) {
+                        opening = Open(name, openStart)
+                    }
+                    openStart = -1
+                    closing = false
+                }
+                XfTypes.TAG_END -> {
+                    opening?.takeIf { it.name.lowercase() !in BRANCH_TAGS }?.let(stack::add)
+                    opening = null
+                }
+                XfTypes.TAG_SELF_CLOSE -> opening = null
+            }
+            lexer.advance()
+        }
+        return stack.lastOrNull()
+    }
+}
+
 object XfBranchIndent {
     private val BRANCH_LINE = Regex("""^\s*<xf:(else|elseif)\b""", RegexOption.IGNORE_CASE)
 
@@ -114,9 +191,13 @@ object XfBranchIndent {
         val line = document.getLineNumber(editor.caretModel.offset)
         val start = document.getLineStartOffset(line)
         if (!BRANCH_LINE.containsMatchIn(document.charsSequence.subSequence(start, document.getLineEndOffset(line)))) return
+        adjustLine(project, document, file, line)
+    }
+
+    fun adjustLine(project: Project, document: Document, file: PsiFile, line: Int) {
+        val start = document.getLineStartOffset(line)
         if (document.charsSequence.subSequence(0, start).isBlank()) return
-        val manager = PsiDocumentManager.getInstance(project)
-        manager.commitDocument(document)
+        PsiDocumentManager.getInstance(project).commitDocument(document)
         val base = file.viewProvider.getPsi(XfLanguage) ?: file
         CodeStyleManager.getInstance(project).adjustLineIndent(base, start)
     }

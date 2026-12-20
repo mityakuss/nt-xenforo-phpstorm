@@ -117,6 +117,7 @@ open as XenForo templates: HTML, LESS or CSS with the template syntax on top.</p
         <completion.confidence language="XenForoTemplate" order="first" implementationClass="nt.xenforo.completion.XfCompletionConfidence"/>
         <xml.tagNameProvider implementation="nt.xenforo.editor.XfHtmlTagNameProvider"/>
         <typedHandler implementation="nt.xenforo.editor.XfTypedHandler"/>
+        <typedHandler implementation="nt.xenforo.editor.XfCloseTagTypedHandler" order="first"/>
         <enterHandlerDelegate implementation="nt.xenforo.editor.XfEnterHandler"/>
         <lang.braceMatcher language="XenForoTemplate" implementationClass="nt.xenforo.editor.XfBraceMatcher"/>
         <lang.quoteHandler language="XenForoTemplate" implementationClass="nt.xenforo.editor.XfQuoteHandler"/>
