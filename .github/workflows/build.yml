@@ -24,4 +24,4 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Build, test and verify
-        run: ./gradlew buildPlugin check verifyPlugin
+        run: ./gradlew buildPlugin check verifyPlugin --warning-mode all
