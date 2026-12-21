@@ -89,14 +89,8 @@ class XfAnnotator : Annotator, DumbAware {
         val header = tag.header ?: return
         val nameElement = header.tagNameElement ?: return
         val name = header.tagName
-        val closing = tag.closingTag
-        if (tag.isBlock && closing == null) {
+        if (tag.isBlock && tag.closingTag == null) {
             holder.newAnnotation(HighlightSeverity.ERROR, XfBundle.message("annotator.missing.closing.tag", name)).range(nameElement).create()
-        }
-        if (closing != null && closing.tagName.isNotEmpty() && !closing.tagName.equals(name, ignoreCase = true)) {
-            closing.tagNameElement?.let {
-                holder.newAnnotation(HighlightSeverity.ERROR, XfBundle.message("annotator.closing.tag.mismatch", closing.tagName, name)).range(it).create()
-            }
         }
         val lower = name.lowercase()
         if (lower == "else" || lower == "elseif") {
