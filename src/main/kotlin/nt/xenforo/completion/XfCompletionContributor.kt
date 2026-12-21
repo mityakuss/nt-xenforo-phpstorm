@@ -70,7 +70,7 @@ private class TagNameProvider : CompletionProvider<CompletionParameters>(), Dumb
         val position = parameters.position
         val endTag = position.parent as? XfEndTagElement
         if (endTag != null) {
-            val owner = endTag.parent as? XfTagElement
+            val owner = PsiTreeUtil.getParentOfType(endTag, XfTagElement::class.java)
             val names = generateSequence(owner) { PsiTreeUtil.getParentOfType(it, XfTagElement::class.java) }
                 .filter { it.isBlock }
                 .map { it.tagName }

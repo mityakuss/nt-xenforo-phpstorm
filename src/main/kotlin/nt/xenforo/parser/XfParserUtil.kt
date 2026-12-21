@@ -2,6 +2,8 @@ package nt.xenforo.parser
 
 import com.intellij.lang.PsiBuilder
 import com.intellij.lang.parser.GeneratedParserUtilBase
+import com.intellij.lang.parser.GeneratedParserUtilBase.Parser
+import com.intellij.openapi.util.Key
 import com.intellij.psi.TokenType
 import com.intellij.psi.tree.IElementType
 import nt.xenforo.XfBundle
@@ -10,6 +12,7 @@ import nt.xenforo.psi.XfTypes
 
 object XfParserUtil : GeneratedParserUtilBase() {
     private val BRANCH_NAMES = setOf("else", "elseif")
+    private val OPEN_TAG_NAMES = Key.create<MutableList<String>>("nt.xenforo.openTagNames")
 
     @JvmStatic
     fun errorToken(builder: PsiBuilder, level: Int): Boolean {
@@ -18,6 +21,51 @@ object XfParserUtil : GeneratedParserUtilBase() {
         builder.advanceLexer()
         marker.error(XfBundle.message("parser.unexpected.token"))
         return true
+    }
+
+    @JvmStatic
+    fun tagBlock(builder: PsiBuilder, level: Int, content: Parser, end: Parser): Boolean {
+        if (!afterBlockOpen(builder, level)) return false
+        val names = openTagNames(builder)
+        names += openedTagName(builder)
+        try {
+            while (!builder.eof()) {
+                val offset = builder.currentOffset
+                if (!content.parse(builder, level + 1) || builder.currentOffset == offset) break
+            }
+            if (closesTag(builder, names.last())) end.parse(builder, level + 1)
+        } finally {
+            names.removeAt(names.lastIndex)
+        }
+        return true
+    }
+
+    @JvmStatic
+    fun openTagCloserAhead(builder: PsiBuilder, level: Int): Boolean {
+        if (builder.tokenType != XfTypes.TAG_CLOSE_OPEN) return false
+        if (builder.rawLookup(1) != XfTypes.TAG_NAME) return true
+        val name = rawText(builder, 1)
+        return openTagNames(builder).any { it.equals(name, ignoreCase = true) }
+    }
+
+    private fun closesTag(builder: PsiBuilder, name: String): Boolean {
+        if (builder.tokenType != XfTypes.TAG_CLOSE_OPEN) return false
+        if (builder.rawLookup(1) != XfTypes.TAG_NAME) return true
+        return rawText(builder, 1).equals(name, ignoreCase = true)
+    }
+
+    private fun openTagNames(builder: PsiBuilder): MutableList<String> =
+        builder.getUserData(OPEN_TAG_NAMES) ?: ArrayList<String>().also { builder.putUserData(OPEN_TAG_NAMES, it) }
+
+    private fun openedTagName(builder: PsiBuilder): String {
+        var step = -1
+        while (true) {
+            val type = builder.rawLookup(step) ?: return ""
+            if (type == XfTypes.TAG_OPEN) {
+                return if (builder.rawLookup(step + 1) == XfTypes.TAG_NAME) rawText(builder, step + 1) else ""
+            }
+            step--
+        }
     }
 
     @JvmStatic

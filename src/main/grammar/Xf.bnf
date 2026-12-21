@@ -88,7 +88,7 @@ tag ::= start_tag tag_block? {
   mixin="nt.xenforo.psi.impl.XfTagMixin"
 }
 
-private tag_block ::= <<afterBlockOpen>> tag_content* end_tag?
+private tag_block ::= <<tagBlock tag_content end_tag>>
 
 private tag_content ::= branch_tag | body
 
@@ -114,7 +114,7 @@ end_tag ::= TAG_CLOSE_OPEN TAG_NAME TAG_END {
 
 body ::= body_item+
 
-private body_item ::= !(TAG_CLOSE_OPEN | <<branchTagAhead>>) (statement | <<errorToken>>)
+private body_item ::= !(<<openTagCloserAhead>> | <<branchTagAhead>>) (statement | end_tag | <<errorToken>>)
 
 attribute ::= ATTR_NAME ATTR_EQ attribute_value {
   pin=1

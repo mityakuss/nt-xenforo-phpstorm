@@ -6,6 +6,7 @@ import nt.xenforo.lang.XfFileViewProvider
 import nt.xenforo.lang.XfLanguage
 import nt.xenforo.psi.XfAttribute
 import nt.xenforo.psi.XfBranchTag
+import nt.xenforo.psi.XfEndTag
 import nt.xenforo.psi.XfFile
 import nt.xenforo.psi.XfFilter
 import nt.xenforo.psi.XfFunctionCallExpr
@@ -80,6 +81,28 @@ class XfParsingTest : XfTestCase() {
         val base = baseFile("<div>{{ \$a + }}</div><xf:if is=\"\$b\">ok</xf:if>")
         assertNotEmpty(PsiTreeUtil.findChildrenOfType(base, PsiErrorElement::class.java))
         assertEquals("if", PsiTreeUtil.findChildOfType(base, XfTag::class.java)?.tagName)
+    }
+
+    fun testUnclosedTagLeavesOuterClosingTag() {
+        val tags = parseTags("<xf:form action=\"x\"><div><xf:if is=\"\$a\">a</div></xf:form><b>after</b>")
+        assertEquals("form", tags.single { it.tagName == "form" }.closingTag?.tagName)
+        assertNull(tags.single { it.tagName == "if" }.closingTag)
+    }
+
+    fun testStrayClosingTagDoesNotCloseBlock() {
+        val base = baseFile("<xf:if is=\"\$a\">a</xf:foreach>b</xf:if>")
+        val tag = PsiTreeUtil.findChildrenOfType(base, XfTag::class.java).single()
+        assertEquals("if", tag.closingTag?.tagName)
+        val stray = PsiTreeUtil.findChildrenOfType(base, XfEndTag::class.java).single { it.tagName == "foreach" }
+        assertFalse(stray.parent is XfTag)
+    }
+
+    fun testNestedTagsWithSameName() {
+        val base = baseFile("<xf:if is=\"\$a\"><xf:if is=\"\$b\">b</xf:if>a</xf:if>")
+        val tags = PsiTreeUtil.findChildrenOfType(base, XfTag::class.java)
+        assertEquals(2, tags.size)
+        assertTrue(tags.all { it.closingTag?.tagName == "if" })
+        assertNoErrors(base)
     }
 
     fun testElseOutsideIfIsNotABranch() {

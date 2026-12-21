@@ -48,4 +48,20 @@ class XfHighlightingTest : XfTestCase() {
         )
         myFixture.checkHighlighting(true, false, false)
     }
+
+    fun testUnclosedTagInsideBlockIsReported() {
+        configureTemplate(
+            """
+            <xf:form action="{{ link('threads') }}">
+            	<div>
+            		<xf:<error descr="Missing closing tag </xf:if>">if</error> is="${'$'}a">
+            	</div>
+            	<xf:submitrow icon="save" />
+            </xf:form>
+            <xf:if is="${'$'}b">b</xf:<error descr="Closing tag </xf:foreach> has no opening tag">foreach</error>></xf:if>
+            """.trimIndent(),
+            "unclosed.html",
+        )
+        myFixture.checkHighlighting(true, false, false)
+    }
 }
