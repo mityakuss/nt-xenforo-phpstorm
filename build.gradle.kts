@@ -54,6 +54,10 @@ tasks {
     generateParser {
         sourceFile = file("src/main/grammar/Xf.bnf")
     }
+
+    test {
+        jvmArgs("-Duser.language=en", "-Duser.country=US", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
+    }
 }
 
 sourceSets {
