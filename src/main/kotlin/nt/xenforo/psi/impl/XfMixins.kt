@@ -116,10 +116,9 @@ abstract class XfAccessExpressionMixin(node: ASTNode) : ASTWrapperPsiElement(nod
                 if (type != XfTypes.DOT && type != XfTypes.ARROW) break
                 val target = significant(child.treeNext) ?: break
                 if (target.elementType == XfTypes.IDENTIFIER) {
-                    val after = significant(target.treeNext)
-                    val isCall = after?.elementType == XfTypes.ARGUMENTS
-                    result += XfAccessSegment(target.text, target.psi, isCall)
-                    child = (if (isCall) after else target).treeNext
+                    val arguments = significant(target.treeNext)?.takeIf { it.elementType == XfTypes.ARGUMENTS }
+                    result += XfAccessSegment(target.text, target.psi, arguments != null)
+                    child = (arguments ?: target).treeNext
                 } else {
                     result += XfAccessSegment(null, target.psi, false)
                     child = target.treeNext
