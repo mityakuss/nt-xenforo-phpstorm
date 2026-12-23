@@ -185,7 +185,7 @@ object XfEntityValues {
         return byPath(project, ownerOf(project, call.classReference), path)
     }
 
-    private fun hashOf(value: PsiElement): ArrayHashElement? =
+    fun hashOf(value: PsiElement): ArrayHashElement? =
         (value.parent as? ArrayHashElement ?: value.parent?.parent as? ArrayHashElement)?.takeIf { it.value == value }
 
     private fun columnOf(expression: PsiElement?): XfEntityField? {

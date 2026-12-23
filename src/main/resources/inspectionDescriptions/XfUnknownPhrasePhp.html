@@ -1,6 +1,7 @@
 <html>
 <body>
 Reports <code>\XF::phrase('…')</code> and <code>phraseDeferred('…')</code> calls with a phrase that is not found in <code>_output/phrases</code> or <code>_data/phrases.xml</code>.
+Phrases in <code>required</code>, <code>unique</code> and <code>match</code> of entity and <code>ArrayValidator</code> columns and in <code>$phraseKey</code> of <code>assertRecordExists()</code> and similar controller methods are checked too.
 The quick fix creates the phrase in an add-on with <code>xf-make:phrase</code>.
 </body>
 </html>

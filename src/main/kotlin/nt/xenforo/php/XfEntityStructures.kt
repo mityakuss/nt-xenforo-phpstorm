@@ -98,6 +98,8 @@ object XfEntityStructures {
         else -> null
     }
 
+    fun isColumnType(element: PsiElement?): Boolean = (element as? ClassConstantReference)?.name in COLUMN_TYPES
+
     private fun isSubclass(project: Project, fqn: String, base: String): Boolean {
         var current: PhpClass? = PhpIndex.getInstance(project).getClassesByFQN(normalize(fqn)).firstOrNull()
         var depth = 0

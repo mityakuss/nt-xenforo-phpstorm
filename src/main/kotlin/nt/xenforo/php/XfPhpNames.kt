@@ -63,6 +63,7 @@ private const val FACTORY_METHOD = "create"
 private const val CONTAINER_CLASS = "\\XF\\Container"
 private const val CORE_NAMESPACE = "\\XF\\"
 private const val APP_CLASS_SUFFIX = "\\App"
+private val PHRASE_FUNCTIONS = setOf("phrase", "phrasedeferred")
 private val ROUTE_MODIFIER = Regex("""^[a-z_]+:""")
 
 data class XfPhpSlot(val kind: XfNameKind, val range: TextRange, val keyPrefix: String) {
@@ -79,18 +80,16 @@ data class XfPhpSlot(val kind: XfNameKind, val range: TextRange, val keyPrefix: 
 object XfPhpNames {
     fun slot(literal: StringLiteralExpression): XfPhpSlot? {
         if (literal.parent is ArrayIndex) return containerAccess(literal)
+        if (!literal.isSingleQuote && literal.text.contains('$')) return null
+        val value = literal.contents
+        val start = literal.valueRange.startOffset
+        if (XfPhraseStrings.isPhrase(literal)) return phrase(value, start)
         val parameters = literal.parent as? ParameterList ?: return null
         val call = parameters.parent as? FunctionReference ?: return null
         val callName = call.name?.lowercase() ?: return null
-        if (!literal.isSingleQuote && literal.text.contains('$')) return null
         val index = parameters.parameters.indexOf(literal)
-        val value = literal.contents
-        val start = literal.valueRange.startOffset
         return when (callName to index) {
-            "phrase" to 0, "phrasedeferred" to 0 -> {
-                val effective = XfPhraseNames.effectiveRange(value)
-                XfPhpSlot(XfNameKind.PHRASE, TextRange(start + effective.first, start + effective.last + 1), XfSymbolKeys.PHRASE_PREFIX)
-            }
+            "phrase" to 0, "phrasedeferred" to 0 -> phrase(value, start)
             "view" to 1 -> if (call is MethodReference) template(value, start, sectionType(literal)) else null
             "rendertemplate" to 0, "rendermacro" to 0 -> template(value, start, PUBLIC)
             "rendermacro" to 1 -> {
@@ -154,6 +153,11 @@ object XfPhpNames {
             return XfDocumentation.symbol(project, slot.kind, slot.keyPrefix, key, name)
         }
         return null
+    }
+
+    private fun phrase(value: String, start: Int): XfPhpSlot {
+        val effective = XfPhraseNames.effectiveRange(value)
+        return XfPhpSlot(XfNameKind.PHRASE, TextRange(start + effective.first, start + effective.last + 1), XfSymbolKeys.PHRASE_PREFIX)
     }
 
     private fun template(value: String, start: Int, defaultType: String): XfPhpSlot {
@@ -276,8 +280,8 @@ class XfPhpPhraseInlayHintsProvider : InlayHintsProvider {
             val slot = XfPhpNames.slot(literal)?.takeIf { it.kind == XfNameKind.PHRASE } ?: return
             val name = slot.name(literal).takeIf { it.isNotEmpty() } ?: return
             val text = XfSymbols.detail(project, XfSymbolKeys.phrase(name))?.takeIf { it.isNotBlank() } ?: return
-            val call = literal.parent?.parent ?: return
-            sink.addPresentation(InlineInlayPosition(call.textRange.endOffset, true), tooltip = text, hintFormat = HintFormat.default) {
+            val call = (literal.parent?.parent as? FunctionReference)?.takeIf { it.name?.lowercase() in PHRASE_FUNCTIONS }
+            sink.addPresentation(InlineInlayPosition((call ?: literal).textRange.endOffset, true), tooltip = text, hintFormat = HintFormat.default) {
                 text(if (text.length > HINT_LIMIT) text.take(HINT_LIMIT).trimEnd() + "…" else text)
             }
         }

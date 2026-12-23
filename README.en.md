@@ -113,7 +113,7 @@ Every stylesheet gets what `XF\CssRenderer` adds to it: `public:setup.less` with
 <img src="docs/phrase.gif" alt="An unknown phrase in a template is underlined, and Alt+Enter offers to create it">
 </div>
 
-- A phrase that exists neither in `_output` nor in `_data` is underlined in template `phrase('…')` calls and in PHP `\XF::phrase('…')`. <kbd>Alt</kbd>+<kbd>Enter</kbd> creates it in the add-on you pick.
+- A phrase that exists neither in `_output` nor in `_data` is underlined in template `phrase('…')` calls and in PHP `\XF::phrase('…')`. In PHP the same applies to `required`, `unique` and the second element of `match` in entity and `ArrayValidator` columns, and to `$phraseKey` in `assertRecordExists()`, `assertRecordExistsByUnique()`, `assertViewableRecord()` and any other `assert…()` method with that parameter. <kbd>Alt</kbd>+<kbd>Enter</kbd> creates it in the add-on you pick.
 - <kbd>Alt</kbd>+<kbd>Enter</kbd> on template text replaces it with `{{ phrase('…') }}` and creates the phrase. The title is built from the add-on prefix and the text; Cyrillic text is transliterated.
 
 The check turns on when the project has the core phrases in `src/addons/XF/_data/phrases.xml`.
